@@ -15,21 +15,19 @@
             ;
 };
 
-/ {
-    /omit-if-no-ref/ zip_temp_layer: zip_temp_layer {
-        compatible = "zmk,input-processor-temp-layer";
-        #input-processor-cells = <2>;
-        excluded-positions = <
-            12 // D
-            13 // F
-            18 // J
-            19 // K
-            34 // Ctrl
-            35 // Shift
-        >;
-    };
+&zip_temp_layer {
+    excluded-positions = <
+        12 // D
+        13 // F
+        18 // J
+        19 // K
+        34 // Ctrl
+        35 // Shift
+    >;
+};
 
-    trackball_listener {
+/ {
+    roba_trackball_listener: trackball_listener {
         compatible = "zmk,input-listener";
         device = <&trackball>;
 
@@ -72,8 +70,11 @@
         reg = <0>;
         spi-max-frequency = <2000000>;
         irq-gpios = <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>; 
-        automouse-layer = <2>;
-        //scroll-layers = <2>;
+        cpi = <500>;
+        invert-y;
+        evt-type = <INPUT_EV_REL>;
+        x-input-code = <INPUT_REL_X>;
+        y-input-code = <INPUT_REL_Y>;
     };
 };
 
