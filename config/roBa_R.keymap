@@ -1,22 +1,73 @@
 #include "roBa_L.keymap"
-#include "boards/shields/roBa/roBa_R.overlay"
+#include <input/processors/runtime-input-processor.dtsi>
 
-&trackball {
-    compatible = "pixart,pmw3610-alt";
-    automouse-layer = <L_MOUSE>;
-    scroll-layers = <L_US_SYMBOL L_FUNCTION>;
-    // snipe-layer = <3>;
-
-    arrows {
-        layers = <L_ARROW>;
-        bindings =
-            <&kp RIGHT_ARROW>,
-            <&kp LEFT_ARROW>,
-            <&kp UP_ARROW>,
-            <&kp DOWN_ARROW>;
-
+/ {
+    roba_trackball_arrows: roba_trackball_arrows {
+        compatible = "zmk,input-processor-keybind";
+        #input-processor-cells = <0>;
+        bindings = <&kp RIGHT_ARROW>, <&kp LEFT_ARROW>, <&kp DOWN_ARROW>, <&kp UP_ARROW>;
         tick = <10>;
         wait-ms = <5>;
         tap-ms = <5>;
     };
+};
+
+&scroll_runtime_input_processor {
+    x-codes = <INPUT_REL_X>;
+    y-codes = <INPUT_REL_Y>;
+    xy-to-scroll-enabled;
+    active-layers = <((1 << L_US_SYMBOL) | (1 << L_FUNCTION))>;
+    scale-divisor = <16>;
+    x-invert;
+};
+
+&roba_trackball_listener {
+    input-processors = <&mouse_runtime_input_processor &scroll_runtime_input_processor>,
+                       <&zip_temp_layer L_MOUSE 10000>;
+
+    arrows {
+        layers = <L_ARROW>;
+        input-processors = <&roba_trackball_arrows &zip_xy_scaler 0 1>;
+    };
+};
+
+/ {
+    behaviors {
+        roba_encoder_page: roba_encoder_page {
+            compatible = "zmk,behavior-runtime-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            cw-binding = <&kp PG_UP>;
+            ccw-binding = <&kp PG_DN>;
+        };
+
+        roba_encoder_scroll: roba_encoder_scroll {
+            compatible = "zmk,behavior-runtime-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            cw-binding = <&msc SCRL_UP>;
+            ccw-binding = <&msc SCRL_DOWN>;
+        };
+
+        roba_encoder_arrow: roba_encoder_arrow {
+            compatible = "zmk,behavior-runtime-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            cw-binding = <&kp LC(PAGE_UP)>;
+            ccw-binding = <&kp LC(PAGE_DOWN)>;
+        };
+    };
+};
+
+&{/keymap/US_DEFAULT_LAYER} {
+    sensor-bindings = <&roba_encoder_page>;
+};
+
+&{/keymap/JIS_DEFAULT_LAYER} {
+    sensor-bindings = <&roba_encoder_scroll>;
+};
+
+&{/keymap/MOUSE} {
+    sensor-bindings = <&roba_encoder_scroll>;
+};
+
+&{/keymap/ARROW} {
+    sensor-bindings = <&roba_encoder_arrow>;
 };
